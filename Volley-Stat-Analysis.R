@@ -89,6 +89,14 @@ abline(lm(q_empirical ~ q_theoretical), col="red")
 
 shapiro.test(q_empirical)
 
+#Normality of Reception.Away and Total Points
+ggplot(matchstatsdata, aes(x = Receptions.Away, y = Total.Points.Home)) +
+  geom_point(color = "steelblue", alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(title = "Relationship: Away Reception vs Home Total Points",
+       x = "Receptions (Away)",
+       y = "Total Points (Home)")
+
 
 #applying normal distribution to all numeric columns
 numeric_cols <- matchstatsdata[, sapply(matchstatsdata, is.numeric)]
@@ -140,7 +148,7 @@ home_win_counts <- matchstatsdata %>%
   group_by(Home.Team) %>%
   summarise(HomeWins = sum(Home.Team_won))
 
-# Plot
+# Home_team win count
 ggplot(home_win_counts, aes(x = reorder(Home.Team, HomeWins), y = HomeWins)) +
   geom_col(fill = "steelblue") +
   geom_text(aes(label = HomeWins), vjust = -0.3) +
@@ -150,7 +158,7 @@ ggplot(home_win_counts, aes(x = reorder(Home.Team, HomeWins), y = HomeWins)) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
-
+#Home_team loss count
 home_loss_counts <- matchstatsdata %>%
   group_by(Home.Team) %>%
   summarise(HomeLosses = sum(Home.Team_won == 0))
@@ -186,12 +194,7 @@ ggplot(home_compare_long, aes(x = Home.Team, y = Count, fill = Result)) +
 
 
 
-ggplot(matchstatsdata, aes(x = Receptions.Away, y = Total.Points.Home)) +
-  geom_point(color = "steelblue", alpha = 0.7) +
-  geom_smooth(method = "lm", se = FALSE, color = "red") +
-  labs(title = "Relationship: Away Reception vs Home Total Points",
-       x = "Receptions (Away)",
-       y = "Total Points (Home)")
+
 
 
 
