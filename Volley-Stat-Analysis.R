@@ -1,4 +1,4 @@
-install.packages("corrplot")
+
 library(corrplot)
 library(ggplot2)
 library(tidyverse)
@@ -45,8 +45,7 @@ matchstatsdata$Receptions.Home <- completed_data$Receptions.Home
 # Adding column Home.Team_won to indicate whether the home team won 
 matchstatsdata$Home.Team_won <- ifelse(matchstatsdata$Home.Team == matchstatsdata$Winner, 1, 0)
 
-#5.Outlier and Normality Detection
-#outlier detection
+#5.outlier detection for all non-numeric variable
 
 ggplot(matchstatsdata,aes(x=Kills.Home,y=Home.Team))+geom_boxplot() 
 ggplot(matchstatsdata,aes(x=Blocks.Home,y=Home.Team))+geom_boxplot()
@@ -75,15 +74,21 @@ sapply(num_cols, function(col) {
 # corrplot(cormatrix, method = "color")
 
 
-#normality Detection for one variable Kills.Home
-q_empirical <- sort(matchstatsdata$Kills.Home)
-j_star <- (c(1:length(matchstatsdata$Kills.Home)
-) - 0.5)/length(matchstatsdata$Kills.Home)
+
+#normality Detection for one variable Opponents.Errors.Away
+q_empirical <- sort(matchstatsdata$Opponents.Errors.Away)
+j_star <- (1:length(q_empirical) - 0.5) / length(q_empirical)
 q_theoretical <- qnorm(j_star)
-plot(q_theoretical, q_empirical, xlab="Theoretical Quantiles",ylab="Empirical Quantiles")
-abline(lm(q_theoretical~q_empirical), col="red")
+
+plot(q_theoretical, q_empirical,
+     xlab="Theoretical Quantiles",
+     ylab="Empirical Quantiles")
+
+# Correct regression direction
+abline(lm(q_empirical ~ q_theoretical), col="red")
 
 shapiro.test(q_empirical)
+
 
 #applying normal distribution to all numeric columns
 numeric_cols <- matchstatsdata[, sapply(matchstatsdata, is.numeric)]
@@ -101,35 +106,83 @@ sapply(colnames(numeric_cols), function(x) {
 #EDA
 
 
+winner_counts <- sort(table(matchstatsdata$Winner), decreasing = TRUE)
 
-barplot(table(matchstatsdata$Winner))+title(main="Winner Stats")
-barplot(table(matchstatsdata$Loser))+title(main="Losser Stats")
+barplot(winner_counts,
+        col = "steelblue",
+        las = 2,
+        cex.names = 0.8,
+        main = "Winner Stats (Sorted)",
+        xlab = "Teams",
+        ylab = "Number of Wins")
 
-Home_winners <- as.data.frame(table(matchstatsdata$Home.Team, matchstatsdata$Winner))
-colnames(Home_winners) <- c("HomeTeam", "Winner", "Count")
+text(x = seq_along(winner_counts),
+     y = winner_counts,
+     labels = winner_counts,
+     pos = 3, cex = 0.8)
 
 
-ggplot(Home_winners, aes(x = HomeTeam, y = Count, fill = Winner)) +
-  geom_col(position = "stack") +
-  labs(title = "Home Winner Stats",
-       x = "Home Team",
-       y = "Number of Wins",
-       fill = "Winner") +
+
+loser_df <- as.data.frame(table(matchstatsdata$Loser))
+colnames(loser_df) <- c("Team", "Losses")
+
+ggplot(loser_df, aes(x = reorder(Team, Losses), y = Losses)) +
+  geom_col(fill = "tomato") +
+  geom_text(aes(label = Losses), vjust = -0.3, size = 3) +
+  labs(title = "Loser Stats",
+       x = "Team",
+       y = "Number of Losses") +
+  theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
-Home_losers <- as.data.frame(table(matchstatsdata$Home.Team, matchstatsdata$Loser))
-colnames(Home_losers) <- c("HomeTeam", "Loser", "Count")
 
+home_win_counts <- matchstatsdata %>%
+  group_by(Home.Team) %>%
+  summarise(HomeWins = sum(Home.Team_won))
 
-ggplot(Home_losers, aes(x = HomeTeam, y = Count, fill = Loser)) +
-  geom_col(position = "stack") +
-  labs(title = "Home Lose Stats",
+# Plot
+ggplot(home_win_counts, aes(x = reorder(Home.Team, HomeWins), y = HomeWins)) +
+  geom_col(fill = "steelblue") +
+  geom_text(aes(label = HomeWins), vjust = -0.3) +
+  labs(title = "Home Team Win Counts",
        x = "Home Team",
-       y = "Number of Loses",
-       fill = "Loser") +
+       y = "Number of Home Wins") +
+  theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
+home_loss_counts <- matchstatsdata %>%
+  group_by(Home.Team) %>%
+  summarise(HomeLosses = sum(Home.Team_won == 0))
+
+ggplot(home_loss_counts, aes(x = reorder(Home.Team, HomeLosses), y = HomeLosses)) +
+  geom_col(fill = "tomato") +
+  geom_text(aes(label = HomeLosses), vjust = -0.3) +
+  labs(title = "Home Team Loss Counts",
+       x = "Home Team",
+       y = "Number of Home Losses") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+#comparing home team win and loss
+home_compare <- home_win_counts %>%
+  left_join(home_loss_counts, by = "Home.Team")
+
+
+home_compare_long <- home_compare %>%
+  pivot_longer(cols = c(HomeWins, HomeLosses),
+               names_to = "Result",
+               values_to = "Count")
+
+
+ggplot(home_compare_long, aes(x = Home.Team, y = Count, fill = Result)) +
+  geom_col(position = "dodge") +
+  labs(title = "Home Wins vs Home Losses",
+       x = "Home Team",
+       y = "Count",
+       fill = "Result") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
 
