@@ -16,8 +16,7 @@ library(dbscan)
 library(cluster)
 library(gridExtra)
 
-seed <- 366
-set.seed(seed)
+
 
 ## ------------------------------------------------------------
 ## 1. Load the dataset, convert Height to numeric
