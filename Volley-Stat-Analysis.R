@@ -7,9 +7,7 @@ library(GGally)
 library(MASS)
 library(mice)
 
-#1. loading the data and check for missing values
-
-setwd(getwd())
+#1. loading the data and checking for missing values
 matchstatsdata <- read.csv("DataSet/matchStats.csv",header = TRUE,  sep = ";",dec = ".")
 
 #2 NA Values
@@ -89,15 +87,6 @@ plot(q_theoretical, q_empirical,
 abline(lm(q_empirical ~ q_theoretical), col="red")
 
 shapiro.test(q_empirical)
-
-#Normality of Reception.Away and Total Points
-ggplot(matchstatsdata, aes(x = Receptions.Away, y = Total.Points.Home)) +
-  geom_point(color = "steelblue", alpha = 0.7) +
-  geom_smooth(method = "lm", se = FALSE, color = "red") +
-  labs(title = "Relationship: Away Reception vs Home Total Points",
-       x = "Receptions (Away)",
-       y = "Total Points (Home)")
-
 
 #applying normal distribution to all numeric columns
 numeric_cols <- matchstatsdata[, sapply(matchstatsdata, is.numeric)]
