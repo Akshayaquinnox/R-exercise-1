@@ -194,14 +194,6 @@ ggplot(home_compare_long, aes(x = Home.Team, y = Count, fill = Result)) +
 
 
 
-
-
-
-
-
-
-
-
 #set3.Away 
 #homecountry is Argentina has outlier 37 which can be genuine but was a long match
 #homecountry is Poland has outlier has lowest 14 which can be genuine 
