@@ -16,9 +16,6 @@ library(corrplot)
 library(GGally)
 library(gridExtra)
 
-seed <- 366
-set.seed(seed)
-
 ## ------------------------------------------------------------
 ## 1. Load the dataset
 ## ------------------------------------------------------------
@@ -250,6 +247,9 @@ ggsave("plots/team_vs_player_comparison.png", p_compare, width = 7, height = 5)
 ## ------------------------------------------------------------
 ## 7. Best / worst player per position (by Total Errors)
 ## ------------------------------------------------------------
+
+# Note: We use slice_head to break ties arbitrarily. In a real scenario,
+# we might look at additional metrics (e.g., sets played) to determine the 'true' best.
 
 best_worst <- players %>%
   group_by(Position) %>%
