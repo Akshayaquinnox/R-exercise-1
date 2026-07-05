@@ -34,11 +34,11 @@ colSums(is.na(matchstatsdata))
 num_data <- matchstatsdata[, sapply(matchstatsdata, is.numeric)]
 
 # Run multiple imputation with PMM
-imp <- mice(num_data, 
+imputation_model <- mice(num_data, 
             m = 5,          # number of imputed datasets
             method = "pmm", # predictive mean matching
             seed = 123)
-completed_data <- complete(imp, 1)   # choose imputed dataset 1
+completed_data <- complete(imputation_model, 1)   # choose imputed dataset 1
 matchstatsdata$Receptions.Home <- completed_data$Receptions.Home
 
 #4.

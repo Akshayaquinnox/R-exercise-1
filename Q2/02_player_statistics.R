@@ -35,7 +35,7 @@ players <- players %>%
   mutate(Total.Errors = rowSums(across(all_of(error_cols)), na.rm = TRUE))
 
 ## ------------------------------------------------------------
-## 3. Convert Height to numeric (e.g. "203cm" -> 203)
+## 3. Changing Height to numeric by removing "cm"
 ## ------------------------------------------------------------
 players <- players %>%
   mutate(Height = as.numeric(str_remove(Height, "cm")))

@@ -30,13 +30,9 @@ players <- players %>%
 ## ------------------------------------------------------------
 ## 2. (★) Clustering on suitable variables
 ## ------------------------------------------------------------
-## We exclude Player.Name, Team and Position (as instructed), and we
-## also exclude the raw "totals" in favour of the "Per Match" / rate
-## variables, since totals mostly reflect playing time (how many
-## matches/sets a player featured in) rather than playing STYLE, and
-## are extremely skewed + collinear with each other. Using rate
-## variables lets clustering group players by role/skill-profile
-## instead of by "who played more".
+## # Remove Player.Name, Team and Position from the clustering variables.
+# Per-match statistics are preferred since total values mostly depend on
+# playing time rather than player characteristics.
 cluster_vars <- players %>%
   select(Age, Height,
          Sets.Per.Match, Receives.Per.Match, Serves.Per.Match,
@@ -62,11 +58,8 @@ p_sil <- fviz_nbclust(cluster_scaled, kmeans, method = "silhouette", k.max = 10)
   labs(title = "Average silhouette width")
 ggsave("plots1/kmeans_silhouette.png", p_sil, width = 6, height = 5)
 
-# -> both plots (elbow "knee" and the silhouette maximum) point to a
-#    small number of clusters; we settle on k = 5, which also matches
-#    the 5 specialised volleyball positions in the data (Setter,
-#    Outside Hitter, Opposite, Middle Blocker, Libero) and gives an
-#    interpretable, non-trivial partition.
+# -> # The elbow and silhouette plots both indicate that k = 5 is a suitable
+# choice. It also aligns with the five volleyball positions in the dataset.
 k <- 5
 
 ## -- 2.2 Run k-means --
@@ -103,10 +96,9 @@ kNNdistplot(cluster_scaled, k = 4)
 abline(h = 1.5, col = "red", lty = 2)
 dev.off()
 
-# -> the "knee" of the k-NN distance curve (k = minPts = 4, i.e.
-#    dimensionality + 1) sits at roughly eps = 1.5; we use minPts = 4
-#    (a common default of ~ 2 * ncol(data)/2 for a moderate-size
-#    dataset with 8 clustering variables) together with that eps.
+# From the k-NN distance plot, eps = 1.5 appears to be a good choice.
+# We set minPts = 4, following a commonly used default.
+
 set.seed(seed)
 db_res <- dbscan(cluster_scaled, eps = 1.5, minPts = 4)
 players_cl$dbscan_cluster <- factor(db_res$cluster)
