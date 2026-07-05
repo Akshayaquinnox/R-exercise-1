@@ -6,6 +6,8 @@
 ## ---- Packages ----
 # install.packages(c("dplyr","tidyr","readr","stringr","ggplot2",
 #                     "factoextra","dbscan","cluster","gridExtra"))
+
+setwd("/Users/ramneekkaur/Documents/Paderborn_University/Unsupervised Learning with R/Case Study/Data-20260703") 
 library(dplyr)
 library(tidyr)
 library(readr)
@@ -16,7 +18,8 @@ library(dbscan)
 library(cluster)
 library(gridExtra)
 
-
+seed <- 0
+set.seed(seed)
 
 ## ------------------------------------------------------------
 ## 1. Load the dataset, convert Height to numeric
