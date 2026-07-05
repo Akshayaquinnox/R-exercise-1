@@ -16,6 +16,8 @@ library(corrplot)
 library(GGally)
 library(gridExtra)
 
+seed <- 366
+set.seed(seed)
 
 ## ------------------------------------------------------------
 ## 1. Load the dataset
