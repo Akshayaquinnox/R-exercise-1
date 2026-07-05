@@ -56,9 +56,9 @@ table(var_types)
 ## -- 4.2 Descriptive statistics --
 summary(players)
 
-numeric_vars <- players %>% select(where(is.numeric))
+numeric_data <- players %>% select(where(is.numeric))
 
-desc_stats <- numeric_vars %>%
+desc_stats <- numeric_data %>%
   summarise(across(everything(),
                     list(mean = ~mean(.x, na.rm = TRUE),
                          sd   = ~sd(.x, na.rm = TRUE),
@@ -111,7 +111,7 @@ p_kills <- ggplot(players, aes(x = Attacking.Attempts, y = Kills, color = Positi
 ggsave("plots/kills_vs_attempts.png", p_kills, width = 7, height = 5)
 
 ## -- 4.4 Correlations --
-cor_mat <- cor(numeric_vars, use = "pairwise.complete.obs")
+cor_mat <- cor(numeric_data, use = "pairwise.complete.obs")
 
 png("plots/correlation_matrix.png", width = 1000, height = 1000, res = 120)
 corrplot(cor_mat, method = "color", type = "upper",
@@ -138,11 +138,11 @@ iqr_outliers <- function(x) {
   which(x < (q1 - 1.5 * iqr) | x > (q3 + 1.5 * iqr))
 }
 
-univariate_outlier_counts <- sapply(numeric_vars, function(x) length(iqr_outliers(x)))
+univariate_outlier_counts <- sapply(numeric_data, function(x) length(iqr_outliers(x)))
 sort(univariate_outlier_counts, decreasing = TRUE)
 
 # visual check via boxplots (z-scored so scales are comparable)
-scaled_long <- numeric_vars %>%
+scaled_long <- numeric_data %>%
   mutate(across(everything(), ~as.numeric(scale(.x)))) %>%
   pivot_longer(everything(), names_to = "variable", values_to = "z")
 
@@ -214,18 +214,18 @@ players <- players %>%
 # sanity check: any codes not mapped?
 players %>% filter(is.na(Country)) %>% distinct(Team)
 
-player_country_means <- players %>%
+player_country_avg <- players %>%
   group_by(Country) %>%
   summarise(across(where(is.numeric), ~mean(.x, na.rm = TRUE)), .groups = "drop")
 
-print(player_country_means, n = Inf, width = Inf)
-write_csv(player_country_means, "plots/player_country_means.csv")
+print(player_country_avg, n = Inf, width = Inf)
+write_csv(player_country_avg, "plots/player_country_means.csv")
 
 ## -- compare with teamStats.csv --
 team_stats <- read_csv("teamStats.csv", show_col_types = FALSE)
 names(team_stats) <- make.names(names(team_stats))
 
-comparison <- player_country_means %>%
+comparison <- player_country_avg %>%
   select(Country, Kills, Blocks, Aces, Total.Errors) %>%
   inner_join(
     team_stats %>% select(Team, Won, Lost, Point.Ratio),

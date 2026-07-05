@@ -34,12 +34,13 @@ colSums(is.na(matchstatsdata))
 num_data <- matchstatsdata[, sapply(matchstatsdata, is.numeric)]
 
 # Run multiple imputation with PMM
+# Predictive Mean Matching preserves realistic values for continuous variables
 imputation_model <- mice(num_data, 
             m = 5,          # number of imputed datasets
             method = "pmm", # predictive mean matching
             seed = 123)
-completed_data <- complete(imputation_model, 1)   # choose imputed dataset 1
-matchstatsdata$Receptions.Home <- completed_data$Receptions.Home
+imputed_data <- complete(imputation_model, 1)   # choose imputed dataset 1
+matchstatsdata$Receptions.Home <- imputed_data$Receptions.Home
 
 #4.
 # Adding column Home.Team_won to indicate whether the home team won 
@@ -84,7 +85,7 @@ plot(q_theoretical, q_empirical,
      xlab="Theoretical Quantiles",
      ylab="Empirical Quantiles")
 
-# Correct regression direction
+
 abline(lm(q_empirical ~ q_theoretical), col="red")
 
 shapiro.test(q_empirical)

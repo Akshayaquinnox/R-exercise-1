@@ -80,7 +80,7 @@ p_kmeans <- fviz_cluster(km_res, data = cluster_scaled,
   labs(title = paste0("K-means clustering (k = ", k, ") on standardized rate variables"))
 ggsave("plots1/kmeans_clusters.png", p_kmeans, width = 7, height = 6)
 
-# cluster profiles: mean of each variable per cluster (on the original scale)
+# cluster averages (original scale)
 kmeans_profile <- players_cl %>%
   group_by(kmeans_cluster) %>%
   summarise(across(all_of(names(cluster_vars)), mean), n = n(), .groups = "drop")
